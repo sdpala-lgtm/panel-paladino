@@ -64,8 +64,10 @@ function doGet() { return out_({ ok: true, msg: 'Panel Paladino activo' }); }
 function doPost(e) {
   try {
     var b = JSON.parse(e.postData.contents);
+    if (b.app === 'panel' && b.action === 'pair') return out_(emparejar_(String(b.code || '')));
     var tok = PropertiesService.getScriptProperties().getProperty('TOKEN');
     if (!tok || b.token !== tok) return out_({ error: 'no autorizado' });
+    if (b.app === 'panel' && b.action === 'pairStart') return out_(codigoNuevo_());
     if (b.upload) return out_(subirComprobante_(b.upload));
     if (b.ping) return out_({ ok: true, pres: [] });
     if (b.app === 'panel') {
@@ -77,6 +79,32 @@ function doPost(e) {
   } catch (err) {
     return out_({ error: String(err && err.message || err) });
   }
+}
+
+/* ====================== Conectar un dispositivo con un código de 6 dígitos ====================== */
+// La PC (ya conectada) pide un código; el celular lo escribe y recibe la clave. Vale 10 minutos y 5 intentos.
+function codigoNuevo_() {
+  var P = PropertiesService.getScriptProperties();
+  var code = String(Math.floor(100000 + Math.random() * 900000));
+  P.setProperties({ PAIR_CODE: code, PAIR_EXP: String(Date.now() + 10 * 6e4), PAIR_FAILS: '0' });
+  return { ok: true, code: code };
+}
+function emparejar_(code) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var P = PropertiesService.getScriptProperties();
+    var c = P.getProperty('PAIR_CODE'), exp = Number(P.getProperty('PAIR_EXP') || 0);
+    if (!c || Date.now() > exp) return { error: 'código vencido: generá uno nuevo en la PC' };
+    if (code !== c) {
+      var f = Number(P.getProperty('PAIR_FAILS') || 0) + 1;
+      if (f >= 5) { P.deleteProperty('PAIR_CODE'); return { error: 'demasiados intentos: generá un código nuevo' }; }
+      P.setProperty('PAIR_FAILS', String(f));
+      return { error: 'código incorrecto' };
+    }
+    P.deleteProperty('PAIR_CODE');
+    return { ok: true, token: P.getProperty('TOKEN') };
+  } finally { lock.releaseLock(); }
 }
 
 /* ====================== 1. Sincronización DP ====================== */

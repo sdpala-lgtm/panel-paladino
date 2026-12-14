@@ -145,6 +145,7 @@ const CERRADAS=/finaliz|entregad|terminad|cancel|cerrad|archiv/i;
   // la dirección conserva el código: así, al "Agregar a inicio" en el celular, la app instalada queda conectada
 })();
 const CFG=()=>ls.get('pp_cfg',{});
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbwoRiMiTxg5Pt78hgEaAyW2d88-bLO7XwRJQkNlNNJH4QXXA4dqVVSMNjzF7SDBgBtr/exec'; // sin la clave no da acceso a nada
 
 /* ================= estado ================= */
 const ST={
@@ -276,7 +277,7 @@ function render(){
   const c=CFG(),hoy=new Date();
   $('#app').innerHTML=`
   <header><div class="logo">P</div><div><h1>Panel Paladino</h1><small>${DIAS[hoy.getDay()]} ${hoy.getDate()} de ${MESES[hoy.getMonth()]}<span id="st2"></span></small></div><span class="sp"></span><span class="chipst" id="st"></span><button class="ib" data-a="sync" aria-label="Actualizar">⟳</button><button class="ib" data-a="ajustes" aria-label="Ajustes">⚙</button></header>
-  ${c.url?'':`<div class="note"><b>Falta conectar el panel a tu Google.</b> Abrí en este dispositivo el link de configuración (una sola vez). Mientras tanto ves lo que DP tiene guardado acá.</div>`}
+  ${c.url?'':`<div class="note"><b>Conectá este dispositivo a tu Google.</b> En la PC abrí el panel → ⚙ Ajustes → <b>"Código para el celular"</b> y escribí acá los 6 números:<div style="display:flex;gap:8px;margin-top:8px"><input id="paircode" inputmode="numeric" maxlength="6" placeholder="000000" style="flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:20px;letter-spacing:.2em;background:var(--card)"><button class="btn p" data-a="pair">Conectar</button></div></div>`}
   <div class="apps">
     <a class="app" href="${LINKS.dp}"><i style="background:var(--c-dp)">◎</i><span><b>DP</b><small>Mis obras</small></span></a>
     <a class="app" href="${LINKS.nuvo}" target="_blank" rel="noopener"><i style="background:var(--c-nuvo)">N</i><span><b>Nuvó</b><small>Obras con Tomás</small></span></a>
@@ -326,7 +327,7 @@ function ajustes(){
   <div class="note">Conexión con Google: <b>${c.url?'conectado ✔':'sin conectar'}</b>${ST.cache?'<br>Último dato del servidor: '+new Date(ST.cache.ts).toLocaleString('es-AR'):''}${ST.out.length?'<br><b>'+ST.out.length+' cambio(s) esperando conexión</b>':''}</div>
   <div class="fg"><label>Desbloqueo con la cara / huella</label>
   ${bioOK()?`<button class="btn ${bio?'d':'p'}" data-a="${bio?'biooff':'bioon'}">${bio?'Desactivar en este dispositivo':'Activar en este dispositivo'}</button>`:'<p class="empty">Este navegador no permite desbloqueo biométrico.</p>'}</div>
-  ${c.url&&c.token?`<div class="fg"><label>Conectar otro dispositivo</label><button class="btn" data-a="qr">▦ Mostrar código QR</button><div id="qrbox" style="margin-top:10px"></div><p class="hint">Escanealo con la cámara del celular. El código incluye la clave del panel: no lo compartas.</p></div>`:''}
+  ${c.url&&c.token?`<div class="fg"><label>Conectar otro dispositivo</label><button class="btn p" data-a="paircode">🔢 Código para el celular</button> <button class="btn" data-a="qr">▦ Mostrar código QR</button><div id="qrbox" style="margin-top:10px"></div><p class="hint">Escanealo con la cámara del celular. El código incluye la clave del panel: no lo compartas.</p></div>`:''}
   <div class="fg"><label>Conexión manual (si no tenés el link)</label><input id="c_url" placeholder="Dirección del script (termina en /exec)" value="${esc(c.url||'')}" style="margin-bottom:6px"><input id="c_tok" placeholder="Clave" value="${esc(c.token||'')}"></div>
   <div class="acts"><button class="btn" data-a="upd">⟳ Actualizar la app</button><button class="btn" data-a="close">Cerrar</button><button class="btn p" data-a="savecfg">Guardar conexión</button></div>`);
 }
@@ -379,6 +380,12 @@ document.addEventListener('click',async ev=>{
   }
   else if(a==='del'){const t=agendaTareas().find(x=>x.id===id);if(!t)return;closeSheet();guardarTarea(Object.assign({},t,{borrar:true}));toast('Borrado')}
   else if(a==='ajustes')ajustes();
+  else if(a==='paircode'){const box=$('#qrbox');box.innerHTML='<p class="hint">Pidiendo código…</p>';try{const r=await api({action:'pairStart'});box.innerHTML='<div style="font-size:40px;font-weight:700;letter-spacing:.25em;text-align:center;padding:10px;background:var(--soft);border-radius:12px">'+r.code+'</div><p class="hint" style="text-align:center">Escribilo en la app del celular. Vale 10 minutos.</p>'}catch(e){box.innerHTML='<p class="hint">No se pudo pedir el código: '+esc(e.message)+'</p>'}}
+  else if(a==='pair'){const code=($('#paircode').value||'').replace(/\D/g,'');if(code.length!==6){toast('Son 6 números');return}
+    el.disabled=true;el.textContent='Conectando…';
+    try{const r=await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({app:'panel',action:'pair',code}),redirect:'follow'});const j=await r.json();
+      if(j.error)throw new Error(j.error);localStorage.setItem('pp_cfg',JSON.stringify({url:SCRIPT_URL,token:j.token}));toast('Conectado ✔');sync(true)}
+    catch(e){toast(e.message||'No se pudo conectar');el.disabled=false;el.textContent='Conectar'}}
   else if(a==='qr'){const c=CFG();const link=location.origin+location.pathname.replace(/dp\/?$/,'')+'#cfg='+btoa(unescape(encodeURIComponent(JSON.stringify({url:c.url,token:c.token})))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
     const box=$('#qrbox');box.innerHTML='<p class="hint">Generando…</p>';
     try{if(!window.qrcode)await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
