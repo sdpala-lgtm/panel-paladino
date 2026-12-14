@@ -1,5 +1,5 @@
 /**
- * PANEL PALADINO · script de Google (va pegado en el Sheet "DP · Panel Paladino")
+ * PANEL PALADINO · script de Google (proyecto independiente en tu Drive)
  *
  * Hace cuatro cosas, siempre como Diego (dueño de los archivos):
  *  1. Sincroniza el espacio DP (app /dp/) con este Sheet, legible: una pestaña por tema.
@@ -9,7 +9,7 @@
  *     conservando las últimas 8 semanas.
  *
  * Instalación (una sola vez):
- *  - Extensiones → Apps Script → pegar este archivo completo → Guardar.
+ *  - script.new → pegar este archivo completo → Guardar (nombre: Panel Paladino).
  *  - Ejecutar  configurar   (acepta los permisos que pide Google).
  *  - Implementar → Nueva implementación → Tipo: Aplicación web
  *      Ejecutar como: Yo · Quién tiene acceso: Cualquier persona → Implementar.
@@ -17,6 +17,7 @@
  */
 
 var IDS = {
+  DP:       '1oVy9SYI3F4wxnLMmDhnUDXDCEx-OKwKmrQK55n-g7i8', // DP · Panel Paladino (carpeta PANEL PALADINO)
   NUVO:     '1WGktEvHvjO5fClyWrXDIMaGuT85FIRWCEl9FhfRGVhI', // OBRAS NUVÓ · Respaldo y sincronización (solo lectura)
   AGENDA:   '1_sXA8z9BJZW0egtXzVEutk2_WO3q_nLAEcO4JcWtDBY', // Agenda Paladino — Datos
   FINANZAS: '1zWoJ_Z6E6mzyN7OQE64gQKvFKL1YbbOsM_e_5V_4PVo', // Finanzas Paladino — Datos
@@ -30,7 +31,7 @@ function configurar() {
   var P = PropertiesService.getScriptProperties();
   if (!P.getProperty('TOKEN')) P.setProperty('TOKEN', Utilities.getUuid().replace(/-/g, ''));
   if (!P.getProperty('ROOT_DP')) {
-    var ss = SpreadsheetApp.getActive();
+    var ss = SpreadsheetApp.openById(IDS.DP);
     var padre = DriveApp.getFileById(ss.getId()).getParents();
     var base = padre.hasNext() ? padre.next() : DriveApp.getRootFolder();
     P.setProperty('ROOT_DP', sub_(base, 'DP · Comprobantes').getId());
@@ -82,7 +83,7 @@ function syncDP_(b) {
   var lock = LockService.getScriptLock();
   lock.waitLock(25000);
   try {
-    var ss = SpreadsheetApp.getActive();
+    var ss = SpreadsheetApp.openById(IDS.DP);
     var cols = b.cols || {};
     var since = Number(b.since) || 0;
     var sv = Date.now();
@@ -154,7 +155,7 @@ function home_(b) {
   var res = { ok: true, ts: Date.now() };
   try { res.agenda = leerAgenda_(); } catch (e) { res.agendaErr = String(e); }
   try { res.nuvo = leerObras_(SpreadsheetApp.openById(IDS.NUVO)); } catch (e) { res.nuvoErr = String(e); }
-  try { res.dp = leerObras_(SpreadsheetApp.getActive()); } catch (e) { res.dpErr = String(e); }
+  try { res.dp = leerObras_(SpreadsheetApp.openById(IDS.DP)); } catch (e) { res.dpErr = String(e); }
   try { res.cal = leerCalendario_(Number(b.dias) || 21); } catch (e) { res.calErr = String(e); }
   return res;
 }
@@ -312,7 +313,7 @@ function backupSemanal() {
   var hoy = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
   var dest = sub_(raiz, hoy);
   var archivos = [
-    [SpreadsheetApp.getActive().getId(), 'DP · Panel Paladino'],
+    [SpreadsheetApp.openById(IDS.DP).getId(), 'DP · Panel Paladino'],
     [IDS.NUVO, 'OBRAS NUVÓ'],
     [IDS.AGENDA, 'Agenda Paladino'],
     [IDS.FINANZAS, 'Finanzas Paladino']
