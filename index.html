@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Panel Paladino</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14202b">
+<link rel="icon" type="image/png" sizes="32x32" href="pp-favicon-32.png">
+<link rel="apple-touch-icon" href="pp-apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Panel">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ac:#e8a21c;--acd:#b97d0a;--bg:#f4f1ea;--card:#fffdf9;--ink:#15202b;--mut:#6b7684;--line:#e4dfd3;--nav:#14202b;--ok:#13a56a;--bad:#d6334f;--info:#1f8fd1;--soft:#f0ece2;--r:16px;
+--c-per:#7c5cc4;--c-dp:#e8a21c;--c-nuvo:#1f8fd1;--c-cal:#13a56a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:Outfit,system-ui,sans-serif;font-size:15px;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 96px)}
+header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+header .logo{width:42px;height:42px;border-radius:12px;background:var(--nav);display:grid;place-items:center;color:var(--ac);font-weight:700;font-size:20px;flex:none}
+header h1{font-size:20px;font-weight:600;line-height:1.1}
+header small{color:var(--mut);font-size:13px}
+header .sp{flex:1}
+.chipst{font-size:12px;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 10px;white-space:nowrap}
+.chipst:empty{display:none}
+.chipst.off{color:var(--bad)}
+.ib{width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:18px;flex:none}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.app{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;text-align:left;display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;min-height:62px}
+.app i{font-style:normal;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:17px;flex:none;color:#fff}
+.app b{display:block;font-weight:600;font-size:15px}
+.app small{color:var(--mut);font-size:12px}
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card h2{font-size:17px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.card h2 .sp{flex:1}
+.seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px}
+.seg button{padding:6px 11px;border-radius:8px;font-size:13px;color:var(--mut)}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px #0001}
+.day{margin-top:12px}
+.day>h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:600;margin-bottom:6px}
+.day>h3.hoy{color:var(--acd)}
+.it{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:12px;background:var(--bg);margin-bottom:6px;border-left:4px solid var(--line)}
+.it .t{flex:1;min-width:0}
+.it .t[data-a]{cursor:pointer}
+.it .t b{font-weight:500;display:block;word-wrap:break-word}
+.it .t small{color:var(--mut);font-size:12px}
+.it .h{font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;min-width:44px}
+.it.k-cal{border-left-color:var(--c-cal)}.it.k-per{border-left-color:var(--c-per)}.it.k-dp{border-left-color:var(--c-dp)}.it.k-nuvo{border-left-color:var(--c-nuvo)}
+.ck{width:24px;height:24px;border-radius:8px;border:2px solid #cfc8b8;flex:none;display:grid;place-items:center;background:var(--card);font-size:14px;color:#fff}
+.ck.on{background:var(--ok);border-color:var(--ok)}
+.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:6px;padding:1px 6px;margin-right:5px;color:#fff;vertical-align:1px}
+.tg-per{background:var(--c-per)}.tg-dp{background:var(--c-dp)}.tg-nuvo{background:var(--c-nuvo)}.tg-cal{background:var(--c-cal)}
+.venc{color:var(--bad)!important;font-weight:600}
+.grp{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 6px}
+.grp.bad{color:var(--bad)}
+.filt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.filt button{font-size:13px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card)}
+.filt button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ob{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;background:var(--bg);margin-bottom:6px;width:100%;text-align:left}
+.ob .t{flex:1;min-width:0}
+.ob b{font-weight:500;display:block}
+.ob small{color:var(--mut);font-size:12px}
+.ob .n{font-size:12px;font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:2px 8px;white-space:nowrap}
+.empty{color:var(--mut);font-size:14px;padding:8px 2px}
+.fab{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 18px);width:60px;height:60px;border-radius:50%;background:var(--ac);color:#fff;font-size:30px;box-shadow:0 8px 20px #0003;z-index:20}
+.ov{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:40}
+.ov.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:92vh;overflow:auto}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:20px}}
+.sheet h2{font-size:18px;font-weight:600;margin-bottom:12px}
+.fg{margin-bottom:10px}
+.fg label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px;font-weight:500}
+.fg input,.fg select,.fg textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.btn{padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:500}
+.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.d{color:var(--bad)}
+.hint{font-size:12px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:60;opacity:0;transition:.25s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+#lock{position:fixed;inset:0;background:var(--nav);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:100;text-align:center;padding:24px}
+#lock.on{display:flex}
+#lock .logo{width:76px;height:76px;border-radius:22px;background:#ffffff14;display:grid;place-items:center;font-size:34px;color:var(--ac);font-weight:700}
+#lock button{background:var(--ac);color:#fff;padding:14px 26px;border-radius:14px;font-weight:600;font-size:16px}
+#lock small{color:#fff9;max-width:320px}
+.note{font-size:13px;color:var(--mut);background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.note b{color:var(--ink)}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.apps{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.app small{display:none}.wrap{padding-left:12px;padding-right:12px}header h1{font-size:18px}.chipst{display:none}}
+#st2{display:none}@media(max-width:520px){#st2{display:inline}}
+</style>
+</head>
+<body>
+<div id="lock"><div class="logo">P</div><h2>Panel Paladino</h2><button id="unlockBtn">Desbloquear</button><small id="lockMsg">Usá tu cara (o la huella) para entrar.</small></div>
+<div class="wrap" id="app"></div>
+<button class="fab" id="fab" aria-label="Nuevo pendiente">+</button>
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ================= utilidades ================= */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>iso(new Date());
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MES=MESES.map(m=>m.slice(0,3));
+const fday=s=>{const d=pd(s);return DIAS[d.getDay()]+' '+d.getDate()+' '+MES[d.getMonth()]};
+const fshort=s=>{if(!s)return '';const d=pd(s);return d.getDate()+'/'+(d.getMonth()+1)};
+const uid=()=>'tm'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
+
+const LINKS={
+  nuvo:'https://sdpala-lgtm.github.io/obras-nuvo/',
+  dp:'./dp/',
+  agenda:'https://claude.ai/artifact/SUSjjASQkvsyhEroNq8QnM',
+  finanzas:'https://claude.ai/artifact/Qd86agR5AuVA3BVy5Hw1Hr'
+};
+const CERRADAS=/finaliz|entregad|terminad|cancel|cerrad|archiv/i;
+
+/* ================= configuración (link #cfg=) ================= */
+(function(){
+  const m=/[#&]cfg=([^&]+)/.exec(location.hash||'');
+  if(!m)return;
+  try{
+    const t=m[1].replace(/-/g,'+').replace(/_/g,'/');
+    const o=JSON.parse(decodeURIComponent(escape(atob(t+'==='.slice((t.length+3)%4)))));
+    if(o.url&&o.token){localStorage.setItem('pp_cfg',JSON.stringify({url:o.url,token:o.token}));setTimeout(()=>toast('Panel conectado a tu Google ✔'),400)}
+  }catch(e){}
+  history.replaceState(null,'',location.pathname+location.search);
+})();
+const CFG=()=>ls.get('pp_cfg',{});
+
+/* ================= estado ================= */
+const ST={
+  cache:ls.get('pp_cache',null),      // última respuesta del servidor (sirve sin conexión)
+  out:ls.get('pp_out',[]),            // ids de pendientes con cambios sin subir
+  loc:ls.get('pp_loc',{}),            // pendientes modificados en este dispositivo
+  vista:ls.get('pp_vista','semana'),
+  filtro:ls.get('pp_filtro','todo'),
+  busy:false,msg:''
+};
+const saveLocal=()=>{ls.set('pp_out',ST.out);ls.set('pp_loc',ST.loc)};
+
+/* DP: lo guardado en este dispositivo (lo más nuevo) o, si no, lo del Sheet */
+function dpData(){
+  const w=ls.get('dp_workspaces_v2',null);
+  const D=w&&w.arq&&!w.arq.ct?w.arq:null;
+  if(D){
+    const cli={};(D.clientes||[]).forEach(c=>cli[c.id]=c.nombre);
+    return {local:true,
+      proyectos:(D.proyectos||[]).filter(p=>!p.del).map(p=>({id:p.id,nombre:p.nombre,estado:p.estado,cliente:cli[p.clienteId]||'',entrega:p.entrega||''})),
+      tareas:(D.tareas||[]).filter(t=>!t.del&&t.estado!=='Completada').map(t=>({id:t.id,titulo:t.titulo,proyectoId:t.proyectoId,vence:t.vence||'',estado:t.estado,prioridad:t.prioridad||''})),
+      visitas:(D.visitas||[]).filter(v=>!v.del).map(v=>({id:v.id,titulo:v.titulo,proyectoId:v.proyectoId,fecha:v.fecha||'',hora:v.hora||''}))};
+  }
+  return ST.cache&&ST.cache.dp||{proyectos:[],tareas:[],visitas:[]};
+}
+const nuvoData=()=>ST.cache&&ST.cache.nuvo||{proyectos:[],tareas:[],visitas:[]};
+const calData=()=>ST.cache&&ST.cache.cal||[];
+function agendaTareas(){
+  const base=(ST.cache&&ST.cache.agenda&&ST.cache.agenda.tareas)||[];
+  const m={};base.forEach(t=>m[t.id]=t);
+  Object.values(ST.loc).forEach(t=>{if(t.borrar)delete m[t.id];else m[t.id]=t});
+  return Object.values(m);
+}
+function carpetas(){
+  const c=(ST.cache&&ST.cache.agenda&&ST.cache.agenda.carpetas)||[];
+  const out={'Personal':['General'],'Arq Paladino':['Varios']};
+  c.forEach(x=>{if(String(x['Activa']||'Sí')==='No')return;const a=x['Área']||'Arq Paladino';out[a]=out[a]||[];if(x['Carpeta']&&!out[a].includes(x['Carpeta']))out[a].push(x['Carpeta'])});
+  dpData().proyectos.forEach(p=>{if(p.nombre&&!CERRADAS.test(p.estado||'')&&!out['Arq Paladino'].includes(p.nombre))out['Arq Paladino'].push(p.nombre)});
+  return out;
+}
+
+/* ================= servidor ================= */
+async function api(body){
+  const c=CFG();if(!c.url)throw new Error('sin configurar');
+  const r=await fetch(c.url,{method:'POST',body:JSON.stringify(Object.assign({token:c.token,app:'panel'},body)),redirect:'follow'});
+  const j=await r.json();if(j.error)throw new Error(j.error);return j;
+}
+async function sync(manual){
+  if(ST.busy)return;
+  if(!CFG().url){ST.msg='';render();return}
+  if(!navigator.onLine){ST.msg='Sin conexión';paintSt();return}
+  ST.busy=true;ST.msg='Actualizando…';paintSt();
+  try{
+    if(ST.out.length){
+      const items=ST.out.map(id=>ST.loc[id]).filter(Boolean);
+      const r=await api({action:'agenda',items});
+      const ok=r.hechos||[];ST.out=ST.out.filter(x=>!ok.includes(x));saveLocal();
+    }
+    const j=await api({action:'home',dias:21});
+    ST.cache=j;ls.set('pp_cache',j);
+    Object.keys(ST.loc).forEach(id=>{if(!ST.out.includes(id))delete ST.loc[id]});saveLocal();
+    const h=new Date();ST.msg='Actualizado '+pad(h.getHours())+':'+pad(h.getMinutes());
+    if(manual)toast('Actualizado ✔');
+  }catch(e){ST.msg=navigator.onLine?'Error al actualizar':'Sin conexión';if(manual)toast('No se pudo actualizar: '+e.message)}
+  ST.busy=false;render();
+}
+
+/* ================= armado de listas ================= */
+const pnOf=(L,id)=>{const p=L.proyectos.find(x=>x.id===id);return p?p.nombre:''};
+function eventos(){
+  const ev=[],dp=dpData(),nv=nuvoData(),cal=calData();
+  const enCal=t=>t.evento&&cal.some(e=>String(e.id).split('@')[0]===String(t.evento).split('@')[0]);
+  cal.forEach(e=>ev.push({k:'cal',f:e.fecha,h:e.hora,t:e.titulo,s:[e.cal,e.lugar].filter(Boolean).join(' · ')||'Google Calendar'}));
+  agendaTareas().filter(t=>t.fecha&&t.estado!=='Hecha'&&!enCal(t)).forEach(t=>ev.push({k:t.area==='Personal'?'per':'dp',f:t.fecha,h:t.hora,t:t.tarea,s:t.carpeta,ag:t}));
+  dp.visitas.filter(v=>v.fecha).forEach(v=>ev.push({k:'dp',f:v.fecha,h:v.hora,t:v.titulo,s:'Visita · '+pnOf(dp,v.proyectoId),src:'dp'}));
+  nv.visitas.filter(v=>v.fecha).forEach(v=>ev.push({k:'nuvo',f:v.fecha,h:v.hora,t:v.titulo,s:'Visita · '+pnOf(nv,v.proyectoId),src:'nuvo'}));
+  dp.tareas.filter(t=>t.vence).forEach(t=>ev.push({k:'dp',f:t.vence,h:'',t:t.titulo,s:'Vence · '+pnOf(dp,t.proyectoId),src:'dp'}));
+  nv.tareas.filter(t=>t.vence).forEach(t=>ev.push({k:'nuvo',f:t.vence,h:'',t:t.titulo,s:'Vence · '+pnOf(nv,t.proyectoId),src:'nuvo'}));
+  return ev;
+}
+function pendientes(){
+  const out=[],dp=dpData(),nv=nuvoData();
+  agendaTareas().filter(t=>t.estado!=='Hecha').forEach(t=>out.push({k:t.area==='Personal'?'per':'dp',f:t.fecha||'',h:t.hora,t:t.tarea,s:t.carpeta,ag:t}));
+  dp.tareas.forEach(t=>out.push({k:'dp',f:t.vence||'',t:t.titulo,s:pnOf(dp,t.proyectoId)+(t.estado?' · '+t.estado:''),src:'dp'}));
+  nv.tareas.forEach(t=>out.push({k:'nuvo',f:t.vence||'',t:t.titulo,s:pnOf(nv,t.proyectoId)+(t.estado?' · '+t.estado:''),src:'nuvo'}));
+  return out.filter(x=>ST.filtro==='todo'||x.k===ST.filtro);
+}
+
+/* ================= render ================= */
+const TAG={per:'Personal',dp:'DP',nuvo:'Nuvó',cal:'Calendar'};
+function itemHTML(x,conFecha){
+  const venc=x.f&&x.f<today();
+  const ck=x.ag?`<button class="ck" data-a="done" data-id="${esc(x.ag.id)}" aria-label="Marcar hecha"></button>`:'';
+  const tap=x.ag?`data-a="edit" data-id="${esc(x.ag.id)}"`:(x.src?`data-a="open" data-v="${x.src}"`:'');
+  const fecha=conFecha&&x.f?` · <span class="${venc?'venc':''}">${venc?'venció ':''}${fshort(x.f)}${x.h?' '+esc(x.h):''}</span>`:'';
+  return `<div class="it k-${x.k}">${ck}${x.h&&!conFecha?`<span class="h">${esc(x.h)}</span>`:''}<div class="t" ${tap}><b>${esc(x.t)}</b><small><span class="tag tg-${x.k}">${TAG[x.k]}</span>${esc(x.s||'')}${fecha}</small></div></div>`;
+}
+function agendaHTML(){
+  const hoy=today(),n=ST.vista==='hoy'?1:7,ev=eventos();let h='';
+  for(let i=0;i<n;i++){
+    const d=addDays(hoy,i);
+    const L=ev.filter(e=>e.f===d).sort((a,b)=>(a.h||'99').localeCompare(b.h||'99'));
+    if(!L.length&&i>0)continue;
+    h+=`<div class="day"><h3 class="${i===0?'hoy':''}">${i===0?'Hoy · ':i===1?'Mañana · ':''}${fday(d)}</h3>${L.length?L.map(x=>itemHTML(x,false)).join(''):'<div class="empty">Nada agendado para hoy.</div>'}</div>`;
+  }
+  if(n>1&&!ev.some(e=>e.f>hoy&&e.f<=addDays(hoy,6)))h+='<div class="empty">Nada más en los próximos 7 días.</div>';
+  return h;
+}
+function pendHTML(){
+  const hoy=today(),L=pendientes();
+  const venc=L.filter(x=>x.f&&x.f<hoy).sort((a,b)=>a.f.localeCompare(b.f)),deHoy=L.filter(x=>x.f===hoy),prox=L.filter(x=>x.f>hoy).sort((a,b)=>a.f.localeCompare(b.f)),sin=L.filter(x=>!x.f);
+  const g=(t,A,cls)=>A.length?`<div class="grp ${cls||''}">${t} · ${A.length}</div>`+A.map(x=>itemHTML(x,true)).join(''):'';
+  const f=[['todo','Todo'],['per','Personal'],['dp','DP'],['nuvo','Nuvó']].map(([k,l])=>`<button class="${ST.filtro===k?'on':''}" data-a="filt" data-v="${k}">${l}</button>`).join('');
+  return `<div class="filt">${f}</div>`+(L.length?g('Vencidos',venc,'bad')+g('Hoy',deHoy)+g('Próximos',prox)+g('Sin fecha',sin):'<div class="empty">Sin pendientes 🎉</div>');
+}
+function obrasHTML(){
+  const dp=dpData(),nv=nuvoData(),hoy=today();
+  const row=(p,src,L)=>{
+    const pend=L.tareas.filter(t=>t.proyectoId===p.id).length;
+    const prox=L.visitas.filter(v=>v.proyectoId===p.id&&v.fecha>=hoy).sort((a,b)=>a.fecha.localeCompare(b.fecha))[0];
+    return `<button class="ob" data-a="open" data-v="${src}"><span class="tag tg-${src}">${src==='dp'?'DP':'Nuvó'}</span><span class="t"><b>${esc(p.nombre)}</b><small>${esc([p.cliente,p.estado].filter(Boolean).join(' · '))}${prox?' · visita '+fshort(prox.fecha):''}</small></span>${pend?`<span class="n">${pend} pend.</span>`:''}</button>`;
+  };
+  const A=dp.proyectos.filter(p=>!CERRADAS.test(p.estado||'')).map(p=>row(p,'dp',dp));
+  const B=nv.proyectos.filter(p=>!CERRADAS.test(p.estado||'')).map(p=>row(p,'nuvo',nv));
+  return A.concat(B).join('')||'<div class="empty">Sin obras activas.</div>';
+}
+function paintSt(){const e=$('#st');if(e){e.textContent=ST.msg||'';e.classList.toggle('off',/sin|error/i.test(ST.msg))}const e2=$('#st2');if(e2)e2.textContent=ST.msg?' · '+ST.msg:''}
+function render(){
+  const c=CFG(),hoy=new Date();
+  $('#app').innerHTML=`
+  <header><div class="logo">P</div><div><h1>Panel Paladino</h1><small>${DIAS[hoy.getDay()]} ${hoy.getDate()} de ${MESES[hoy.getMonth()]}<span id="st2"></span></small></div><span class="sp"></span><span class="chipst" id="st"></span><button class="ib" data-a="sync" aria-label="Actualizar">⟳</button><button class="ib" data-a="ajustes" aria-label="Ajustes">⚙</button></header>
+  ${c.url?'':`<div class="note"><b>Falta conectar el panel a tu Google.</b> Abrí en este dispositivo el link de configuración (una sola vez). Mientras tanto ves lo que DP tiene guardado acá.</div>`}
+  <div class="apps">
+    <a class="app" href="${LINKS.dp}"><i style="background:var(--c-dp)">◎</i><span><b>DP</b><small>Mis obras</small></span></a>
+    <a class="app" href="${LINKS.nuvo}" target="_blank" rel="noopener"><i style="background:var(--c-nuvo)">N</i><span><b>Nuvó</b><small>Obras con Tomás</small></span></a>
+    <a class="app" href="${LINKS.agenda}" target="_blank" rel="noopener"><i style="background:var(--c-per)">▤</i><span><b>Agenda</b><small>App completa</small></span></a>
+    <a class="app" href="${LINKS.finanzas}" target="_blank" rel="noopener"><i style="background:var(--c-cal)">$</i><span><b>Finanzas</b><small>Gastos e ingresos</small></span></a>
+  </div>
+  <div class="grid">
+    <div class="card"><h2>Agenda<span class="sp"></span><span class="seg"><button class="${ST.vista==='hoy'?'on':''}" data-a="vista" data-v="hoy">Hoy</button><button class="${ST.vista==='semana'?'on':''}" data-a="vista" data-v="semana">7 días</button></span></h2>${agendaHTML()}</div>
+    <div>
+      <div class="card"><h2>Pendientes</h2>${pendHTML()}</div>
+      <div class="card" style="margin-top:16px"><h2>Obras activas</h2>${obrasHTML()}</div>
+    </div>
+  </div>`;
+  paintSt();
+}
+
+/* ================= formulario de pendiente ================= */
+function openSheet(h){$('#sheet').innerHTML=h;$('#ov').classList.add('on')}
+function closeSheet(){$('#ov').classList.remove('on')}
+function formTarea(t){
+  const nuevo=!t;
+  t=t||{id:uid(),creada:today(),area:'Arq Paladino',carpeta:'Varios',tarea:'',fecha:'',hora:'',estado:'Pendiente',hecha:'',nota:'',aviso:'',evento:''};
+  const C=carpetas();if(!C[t.area])C[t.area]=[t.carpeta];if(t.carpeta&&!C[t.area].includes(t.carpeta))C[t.area].push(t.carpeta);
+  const opts=a=>(C[a]||[]).map(x=>`<option ${x===t.carpeta?'selected':''}>${esc(x)}</option>`).join('');
+  openSheet(`<h2>${nuevo?'Nuevo pendiente':'Editar pendiente'}</h2>
+  <div class="fg"><label>Qué hay que hacer</label><textarea id="f_t" rows="2">${esc(t.tarea)}</textarea></div>
+  <div class="row2"><div class="fg"><label>Área</label><select id="f_a">${Object.keys(C).map(a=>`<option ${a===t.area?'selected':''}>${esc(a)}</option>`).join('')}</select></div>
+  <div class="fg"><label>Carpeta / obra</label><select id="f_c">${opts(t.area)}</select></div></div>
+  <div class="row3"><div class="fg"><label>Fecha</label><input type="date" id="f_f" value="${esc(t.fecha)}"></div><div class="fg"><label>Hora</label><input type="time" id="f_h" value="${esc(t.hora)}"></div>
+  <div class="fg"><label>Aviso</label><select id="f_v">${[['','Sin aviso'],['10','10 min antes'],['30','30 min antes'],['60','1 h antes'],['1440','1 día antes']].map(([v,l])=>`<option value="${v}" ${String(t.aviso||'')===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
+  <div class="fg"><label>Nota</label><input id="f_n" value="${esc(t.nota)}"></div>
+  <p class="hint">Con fecha, hora y aviso se crea el evento en tu Google Calendar.</p>
+  <div class="acts">${nuevo?'':`<button class="btn d" data-a="del" data-id="${esc(t.id)}">Borrar</button>`}<button class="btn" data-a="close">Cancelar</button><button class="btn p" data-a="save">Guardar</button></div>`);
+  ST._edit=t;
+  $('#f_a').onchange=e=>{$('#f_c').innerHTML=opts(e.target.value)};
+  if(nuevo)setTimeout(()=>$('#f_t').focus(),80);
+}
+function guardarTarea(t){
+  ST.loc[t.id]=t;if(!ST.out.includes(t.id))ST.out.push(t.id);saveLocal();render();
+  if(navigator.onLine&&CFG().url)sync(false);else toast('Guardado en el dispositivo; se sube al volver la conexión');
+}
+
+/* ================= ajustes ================= */
+function ajustes(){
+  const bio=!!localStorage.getItem('pp_bio'),c=CFG();
+  openSheet(`<h2>Ajustes de este dispositivo</h2>
+  <div class="note">Conexión con Google: <b>${c.url?'conectado ✔':'sin conectar'}</b>${ST.cache?'<br>Último dato del servidor: '+new Date(ST.cache.ts).toLocaleString('es-AR'):''}${ST.out.length?'<br><b>'+ST.out.length+' cambio(s) esperando conexión</b>':''}</div>
+  <div class="fg"><label>Desbloqueo con la cara / huella</label>
+  ${bioOK()?`<button class="btn ${bio?'d':'p'}" data-a="${bio?'biooff':'bioon'}">${bio?'Desactivar en este dispositivo':'Activar en este dispositivo'}</button>`:'<p class="empty">Este navegador no permite desbloqueo biométrico.</p>'}</div>
+  <div class="fg"><label>Conexión manual (si no tenés el link)</label><input id="c_url" placeholder="Dirección del script (termina en /exec)" value="${esc(c.url||'')}" style="margin-bottom:6px"><input id="c_tok" placeholder="Clave" value="${esc(c.token||'')}"></div>
+  <div class="acts"><button class="btn" data-a="upd">⟳ Actualizar la app</button><button class="btn" data-a="close">Cerrar</button><button class="btn p" data-a="savecfg">Guardar conexión</button></div>`);
+}
+
+/* ================= desbloqueo biométrico (WebAuthn, en el dispositivo) ================= */
+const bioOK=()=>!!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext);
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const b64u=u=>btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const ub64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
+async function bioActivar(){
+  try{
+    const cred=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Panel Paladino'},user:{id:rnd(16),name:'Diego Paladino',displayName:'Diego Paladino'},
+      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});
+    localStorage.setItem('pp_bio',b64u(cred.rawId));sessionStorage.setItem('pp_ok','1');toast('Desbloqueo activado ✔');closeSheet();
+  }catch(e){toast('No se pudo activar: '+(e.name==='NotAllowedError'?'cancelado':e.message))}
+}
+async function bioDesbloquear(){
+  const id=localStorage.getItem('pp_bio');if(!id){abrir();return}
+  $('#lockMsg').textContent='Mirá el teléfono…';
+  try{
+    await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:ub64u(id)}],userVerification:'required',timeout:60000}});
+    sessionStorage.setItem('pp_ok','1');abrir();
+  }catch(e){$('#lockMsg').textContent='No se pudo verificar. Tocá Desbloquear para reintentar.'}
+}
+function abrir(){
+  $('#lock').classList.remove('on');
+  if(new URLSearchParams(location.search).get('next')==='dp'){location.replace('./dp/');return}
+  render();sync(false);
+  if(!localStorage.getItem('pp_bio')&&bioOK()&&/iPhone|iPad|Android/i.test(navigator.userAgent)&&!ls.get('pp_bioask',false)){
+    ls.set('pp_bioask',true);
+    setTimeout(()=>openSheet(`<h2>¿Desbloquear con tu cara?</h2><p style="margin-bottom:14px;color:var(--mut)">El panel y DP se abren solo con tu cara (o huella) en este teléfono.</p><div class="acts"><button class="btn" data-a="close">Ahora no</button><button class="btn p" data-a="bioon">Activar</button></div>`),600);
+  }
+}
+
+/* ================= eventos ================= */
+document.addEventListener('click',async ev=>{
+  const el=ev.target.closest('[data-a]');if(!el)return;
+  const a=el.dataset.a,id=el.dataset.id;
+  if(a==='sync')sync(true);
+  else if(a==='vista'){ST.vista=el.dataset.v;ls.set('pp_vista',ST.vista);render()}
+  else if(a==='filt'){ST.filtro=el.dataset.v;ls.set('pp_filtro',ST.filtro);render()}
+  else if(a==='open'){const v=el.dataset.v;if(v==='dp')location.href=LINKS.dp;else window.open(LINKS[v],'_blank','noopener')}
+  else if(a==='edit'){const t=agendaTareas().find(x=>x.id===id);if(t)formTarea(Object.assign({},t))}
+  else if(a==='done'){const t=agendaTareas().find(x=>x.id===id);if(!t)return;el.classList.add('on');el.textContent='✓';setTimeout(()=>{guardarTarea(Object.assign({},t,{estado:'Hecha',hecha:today()}));toast('Hecha ✔')},250)}
+  else if(a==='close')closeSheet();
+  else if(a==='save'){
+    const t=Object.assign({},ST._edit,{tarea:$('#f_t').value.trim(),area:$('#f_a').value,carpeta:$('#f_c').value,fecha:$('#f_f').value,hora:$('#f_h').value,aviso:$('#f_v').value,nota:$('#f_n').value.trim()});
+    if(!t.tarea){toast('Escribí qué hay que hacer');return}
+    closeSheet();guardarTarea(t);
+  }
+  else if(a==='del'){const t=agendaTareas().find(x=>x.id===id);if(!t)return;closeSheet();guardarTarea(Object.assign({},t,{borrar:true}));toast('Borrado')}
+  else if(a==='ajustes')ajustes();
+  else if(a==='bioon')bioActivar();
+  else if(a==='biooff'){localStorage.removeItem('pp_bio');toast('Desbloqueo desactivado en este dispositivo');closeSheet()}
+  else if(a==='savecfg'){const u=$('#c_url').value.trim(),k=$('#c_tok').value.trim();if(u&&k){localStorage.setItem('pp_cfg',JSON.stringify({url:u,token:k}));closeSheet();sync(true)}else toast('Completá dirección y clave')}
+  else if(a==='upd'){toast('Actualizando…');try{const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}location.reload()}
+});
+$('#fab').onclick=()=>formTarea(null);
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeSheet()});
+$('#unlockBtn').onclick=bioDesbloquear;
+addEventListener('online',()=>sync(false));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('#lock').classList.contains('on')){render();sync(false)}});
+setInterval(()=>{if(document.visibilityState==='visible')sync(false)},5*60000);
+
+/* ================= arranque ================= */
+if(localStorage.getItem('pp_bio')&&!sessionStorage.getItem('pp_ok')&&bioOK()){$('#lock').classList.add('on');bioDesbloquear()}
+else abrir();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
