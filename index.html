@@ -139,6 +139,7 @@ const CERRADAS=/finaliz|entregad|terminad|cancel|cerrad|archiv/i;
   try{
     const t=m[1].replace(/-/g,'+').replace(/_/g,'/');
     const o=JSON.parse(decodeURIComponent(escape(atob(t+'==='.slice((t.length+3)%4)))));
+    if(o.url&&/\/dev$/.test(o.url)){const prev=JSON.parse(localStorage.getItem('pp_cfg')||'{}');if(prev.url&&/\/exec$/.test(prev.url)){o.url=prev.url}}
     if(o.url&&o.token){localStorage.setItem('pp_cfg',JSON.stringify({url:o.url,token:o.token}));setTimeout(()=>toast('Panel conectado a tu Google ✔'),400)}
   }catch(e){}
   history.replaceState(null,'',location.pathname+location.search);
@@ -325,6 +326,7 @@ function ajustes(){
   <div class="note">Conexión con Google: <b>${c.url?'conectado ✔':'sin conectar'}</b>${ST.cache?'<br>Último dato del servidor: '+new Date(ST.cache.ts).toLocaleString('es-AR'):''}${ST.out.length?'<br><b>'+ST.out.length+' cambio(s) esperando conexión</b>':''}</div>
   <div class="fg"><label>Desbloqueo con la cara / huella</label>
   ${bioOK()?`<button class="btn ${bio?'d':'p'}" data-a="${bio?'biooff':'bioon'}">${bio?'Desactivar en este dispositivo':'Activar en este dispositivo'}</button>`:'<p class="empty">Este navegador no permite desbloqueo biométrico.</p>'}</div>
+  ${c.url&&c.token?`<div class="fg"><label>Conectar otro dispositivo</label><button class="btn" data-a="qr">▦ Mostrar código QR</button><div id="qrbox" style="margin-top:10px"></div><p class="hint">Escanealo con la cámara del celular. El código incluye la clave del panel: no lo compartas.</p></div>`:''}
   <div class="fg"><label>Conexión manual (si no tenés el link)</label><input id="c_url" placeholder="Dirección del script (termina en /exec)" value="${esc(c.url||'')}" style="margin-bottom:6px"><input id="c_tok" placeholder="Clave" value="${esc(c.token||'')}"></div>
   <div class="acts"><button class="btn" data-a="upd">⟳ Actualizar la app</button><button class="btn" data-a="close">Cerrar</button><button class="btn p" data-a="savecfg">Guardar conexión</button></div>`);
 }
@@ -377,6 +379,11 @@ document.addEventListener('click',async ev=>{
   }
   else if(a==='del'){const t=agendaTareas().find(x=>x.id===id);if(!t)return;closeSheet();guardarTarea(Object.assign({},t,{borrar:true}));toast('Borrado')}
   else if(a==='ajustes')ajustes();
+  else if(a==='qr'){const c=CFG();const link=location.origin+location.pathname.replace(/dp\/?$/,'')+'#cfg='+btoa(unescape(encodeURIComponent(JSON.stringify({url:c.url,token:c.token})))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    const box=$('#qrbox');box.innerHTML='<p class="hint">Generando…</p>';
+    try{if(!window.qrcode)await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+      const q=qrcode(0,'M');q.addData(link);q.make();box.innerHTML='<div style="background:#fff;padding:10px;border-radius:12px;display:inline-block">'+q.createSvgTag({cellSize:5,margin:2})+'</div>'}
+    catch(e){box.innerHTML='<p class="hint">No se pudo generar el QR (hace falta conexión).</p>'}}
   else if(a==='bioon')bioActivar();
   else if(a==='biooff'){localStorage.removeItem('pp_bio');toast('Desbloqueo desactivado en este dispositivo');closeSheet()}
   else if(a==='savecfg'){const u=$('#c_url').value.trim(),k=$('#c_tok').value.trim();if(u&&k){localStorage.setItem('pp_cfg',JSON.stringify({url:u,token:k}));closeSheet();sync(true)}else toast('Completá dirección y clave')}

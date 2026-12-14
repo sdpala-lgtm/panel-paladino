@@ -49,8 +49,10 @@ function configurar() {
 }
 
 function linkDeConfiguracion() {
-  var url = ScriptApp.getService().getUrl();
+  // getUrl() devuelve la dirección de prueba (/dev) cuando se ejecuta desde el editor: usar la de la implementación (/exec)
+  var url = PropertiesService.getScriptProperties().getProperty('WEBAPP_URL') || ScriptApp.getService().getUrl();
   if (!url) { Logger.log('Primero implementá el script como Aplicación web.'); return; }
+  if (/\/dev$/.test(url)) Logger.log('Atención: esta es la dirección de prueba (/dev). Para conectar otro dispositivo usá Panel → ⚙ Ajustes → "Mostrar código QR".');
   var tok = PropertiesService.getScriptProperties().getProperty('TOKEN');
   var cfg = Utilities.base64EncodeWebSafe(JSON.stringify({ url: url, token: tok }));
   Logger.log('Abrí este link en cada dispositivo (una sola vez):\n' + PANEL_URL + '#cfg=' + cfg);

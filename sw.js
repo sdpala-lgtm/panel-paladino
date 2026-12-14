@@ -1,4 +1,4 @@
-const V='panel-v1';
+const V='panel-v2';
 const F=['./','./index.html','./manifest.webmanifest','./dp/','./dp/index.html','./pp-icon-192.png','./pp-icon-512.png','./pp-icon-maskable-512.png','./pp-apple-touch-icon.png','./pp-favicon-32.png','./dp-icon-192.png','./dp-favicon-32.png','./dp-apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
