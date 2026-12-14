@@ -140,9 +140,9 @@ const CERRADAS=/finaliz|entregad|terminad|cancel|cerrad|archiv/i;
     const t=m[1].replace(/-/g,'+').replace(/_/g,'/');
     const o=JSON.parse(decodeURIComponent(escape(atob(t+'==='.slice((t.length+3)%4)))));
     if(o.url&&/\/dev$/.test(o.url)){const prev=JSON.parse(localStorage.getItem('pp_cfg')||'{}');if(prev.url&&/\/exec$/.test(prev.url)){o.url=prev.url}}
-    if(o.url&&o.token){localStorage.setItem('pp_cfg',JSON.stringify({url:o.url,token:o.token}));setTimeout(()=>toast('Panel conectado a tu Google ✔'),400)}
+    if(o.url&&o.token){const prev=localStorage.getItem('pp_cfg'),nv=JSON.stringify({url:o.url,token:o.token});localStorage.setItem('pp_cfg',nv);if(prev!==nv)setTimeout(()=>toast('Panel conectado a tu Google ✔'),400)}
   }catch(e){}
-  history.replaceState(null,'',location.pathname+location.search);
+  // la dirección conserva el código: así, al "Agregar a inicio" en el celular, la app instalada queda conectada
 })();
 const CFG=()=>ls.get('pp_cfg',{});
 

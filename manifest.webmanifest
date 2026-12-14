@@ -3,7 +3,6 @@
   "short_name": "Panel",
   "description": "Agenda, pendientes y obras de Diego Paladino en un solo lugar.",
   "id": "./",
-  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
